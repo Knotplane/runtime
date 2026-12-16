@@ -1,0 +1,18 @@
+{
+  "name": "runtime",
+  "version": "0.1.0",
+  "apiVersion": "knotplane.extensions/v1",
+  "capabilities": [
+    "docker.service-reconcile",
+    "docker.jobs",
+    "docker.dynamic-runtime",
+    "docker.media-transform",
+    "docker.browser-capture"
+  ],
+  "runtime": {
+    "serviceKinds": ["web", "bot", "job"],
+    "hosts": ["linux", "docker-engine"],
+    "network": "Docker-managed networks only",
+    "limits": "CPU, memory, PID, request-size, and time limits are supplied by Core per operation"
+  }
+}
