@@ -12,7 +12,8 @@ plane retains source validation, route publication, credential selection,
 authorization, approval, and audit responsibilities.
 
 `src/runtime.ts`, `src/media.ts`, and `src/docker.ts` are independently
-testable adapters. The service reconciler is bundled into Core for the first
-release because its delivery and route-publishing dependencies remain
-Core-owned. The public manifest deliberately does not claim OCI registry
-distribution, signature verification, or rollback orchestration yet.
+testable adapters. `src/lifecycle.ts` builds constrained service containers,
+starts and stops them, and waits for readiness through Core-injected Docker
+operations. Core retains source validation, delivery, route publication, and
+reconciliation state. The public manifest deliberately does not claim OCI
+registry distribution, signature verification, or rollback orchestration yet.
