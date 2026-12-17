@@ -139,7 +139,10 @@ export async function executeMedia(
           RestartPolicy: { Name: "no" },
           Memory: 384 * 1024 * 1024,
           NanoCpus: 750_000_000,
-          PidsLimit: 96,
+          // Chromium's multi-process renderer needs more than image transforms.
+          // The media worker retains its 384 MiB memory, network, capability,
+          // and tmpfs restrictions.
+          PidsLimit: input.kind === "browser" ? 256 : 96,
           Tmpfs: { "/tmp": "rw,nosuid,nodev,mode=1777,size=32m" },
         },
       },
