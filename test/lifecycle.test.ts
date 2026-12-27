@@ -61,3 +61,15 @@ test("lifecycle handles already-running and readiness probe retries", async () =
   assert.equal(probes, 2);
   assert.equal(inspections, 1);
 });
+
+test("lifecycle publishes only an explicit direct host port", () => {
+  const payload = buildContainerCreatePayload({
+    image: "nginx:1.27", kind: "web", env: [], labels: {}, networkName: "environment-1",
+    endpoints: { "environment-1": {} }, mounts: [],
+    publishedPort: { containerPort: 8080, hostPort: 4312, bindAddress: "127.0.0.1" },
+  });
+  assert.deepEqual(payload.ExposedPorts, { "8080/tcp": {} });
+  assert.deepEqual((payload.HostConfig as Record<string, unknown>).PortBindings, {
+    "8080/tcp": [{ HostIp: "127.0.0.1", HostPort: "4312" }],
+  });
+});

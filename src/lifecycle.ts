@@ -17,6 +17,8 @@ export type ContainerCreateInput = {
   endpoints: Record<string, { Aliases?: string[] }>;
   mounts: readonly { Type: "volume"; Source: string; Target: string; ReadOnly: boolean }[];
   limits?: { cpu?: number; memoryMB?: number; pids?: number };
+  /** An explicit host mapping is only supplied for a direct public service. */
+  publishedPort?: { containerPort: number; hostPort: number; bindAddress: string };
 };
 
 type Inspection = { State?: { Running?: boolean; Health?: { Status?: string } } };
@@ -26,6 +28,8 @@ function segment(value: string): string {
 }
 
 export function buildContainerCreatePayload(input: ContainerCreateInput): Record<string, unknown> {
+  const publishedPort = input.publishedPort;
+  const portKey = publishedPort ? `${publishedPort.containerPort}/tcp` : undefined;
   return {
     Image: input.image,
     ...(input.kind === "job" ? { Entrypoint: input.command, Cmd: [] } : {}),
@@ -38,7 +42,13 @@ export function buildContainerCreatePayload(input: ContainerCreateInput): Record
       ...(input.limits?.cpu ? { NanoCpus: Math.round(input.limits.cpu * 1_000_000_000) } : {}),
       ...(input.limits?.memoryMB ? { Memory: input.limits.memoryMB * 1024 * 1024 } : {}),
       ...(input.limits?.pids ? { PidsLimit: input.limits.pids } : {}),
+      ...(publishedPort && portKey ? {
+        PortBindings: {
+          [portKey]: [{ HostIp: publishedPort.bindAddress, HostPort: String(publishedPort.hostPort) }],
+        },
+      } : {}),
     },
+    ...(portKey ? { ExposedPorts: { [portKey]: {} } } : {}),
     NetworkingConfig: { EndpointsConfig: input.endpoints },
   };
 }
